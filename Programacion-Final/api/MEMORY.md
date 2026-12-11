@@ -41,3 +41,12 @@
   fijos al crearla, concurrencia de cancelaciones y de cambios de cupo, reloj fijable en los
   tests, seed que borra y recarga). La ronda 2 encontró y corrigió una contradicción nueva (RF-59
   contra RF-50). Spec final: 59 RF, 8 RNF, 52 casos límite, 31 rutas.
+- 11/12 · 001 plan + tareas: configuración copiada de `nestjs-tp` (ya probada en CI), código nuevo.
+  Decisiones: capas controller → service → repository con un `TransactionRunner` (la regla en el
+  service, el SQL en el repositorio); concurrencia con `SELECT … FOR UPDATE` en orden socio → clase
+  más índices únicos como red de seguridad; `cupoDisponible` y `VENCIDA` se calculan al leer (un
+  valor guardado se desincroniza); reloj único fijable en los tests; `bcryptjs` (bcrypt sin módulo
+  nativo). Verificado antes de diseñar: TypeORM 1.1.3 genera `FOR UPDATE` y devuelve las columnas
+  `date` como texto; Node calcula el día de Argentina con `Intl`. Dependencia nueva aprobada: `pg`
+  8.23.1. 10 tareas en 3 bloques (59/59 RF y 52/52 casos asignados, comprobado con un script).
+  Para no alargar las sesiones: una sesión por bloque, con el pase de `/sdd-siguiente`.
