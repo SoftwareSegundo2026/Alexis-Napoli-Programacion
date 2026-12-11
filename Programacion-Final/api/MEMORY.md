@@ -7,7 +7,7 @@
 ## Estado de las features
 
 - 000 configuración: hecha.
-- 001-gimnasio: **en curso** (spec y clarify aprobados; sigue el plan). Rama `final-gimnasio`.
+- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; T1 hecha, sigue T2). Rama `final-gimnasio`.
 
 ## Uso de IA (declaración exigida por la consigna, README §9)
 
@@ -50,3 +50,20 @@
   `date` como texto; Node calcula el día de Argentina con `Intl`. Dependencia nueva aprobada: `pg`
   8.23.1. 10 tareas en 3 bloques (59/59 RF y 52/52 casos asignados, comprobado con un script).
   Para no alargar las sesiones: una sesión por bloque, con el pase de `/sdd-siguiente`.
+- 11/12 · 001-T1: esqueleto y gates. Configuración copiada de `nestjs-tp` (tsconfig, nest-cli,
+  oxlint, prettier) y ajustada (`package.json` con `pg` 8.23.1 y sin SQLite/observe/mau, vitest
+  unit/e2e separados, `.gitignore` que excluye `.env*` salvo `.env.example`). Código: `main.ts`,
+  `app.module.ts` (`ConfigModule` con `validateEnv`), `app.setup.ts` (prefijo `/api`, pipe de
+  validación, filtro de errores, Swagger en `/api/docs`), `Clock` (`today()` en Argentina con
+  `Intl`), `IdPipe` (regex: `Number()` acepta `1e3` y `" 1"`), pipe de validación con un único
+  mensaje en español (traduce el de campo no permitido) y filtro `{ statusCode, message, error }`
+  (500 genérico sin detalle). Decisiones: `DB_PASSWORD` y `JWT_SECRET` (≥ 32) obligatorias,
+  `JWT_EXPIRES_IN` en segundos (3600). El cuerpo del error se arma en una función pura
+  (`toErrorResponse`) para testearla sin un `ArgumentsHost` falso: evita un cast forzado
+  (principio 4). Trampas: el lockfile copiado seguía instalando `better-sqlite3` (peer opcional de
+  `typeorm`) → se regeneró; las versiones subieron un parche (`typeorm` 1.1.4, Nest 12.6.3), con
+  `FOR UPDATE` y fechas como texto revisados de nuevo ("Corrección en T1" en el plan). Rojo visto
+  ("Cannot find module", código nuevo); mutación del reloj (UTC en vez de Argentina) detectada por
+  el caso de las 23:30. App real verificada con el `.env` del usuario: `/api/docs` y
+  `/api/docs-json` 200, ruta inexistente 404 con el formato de error. Gates: lint 0 errores, build
+  OK, unit 40/40 (5 archivos), e2e 3/3 (1 archivo).

@@ -12,7 +12,7 @@ uno por día.
 
 ## Bloque 1 — Base (viernes 11 y sábado 12)
 
-- [ ] **T1. Esqueleto del proyecto y gates.** RF-53 (ids), RNF-3, RNF-4, RNF-8 · casos 10, 29
+- [x] **T1. Esqueleto del proyecto y gates.** RF-53 (ids), RNF-3, RNF-4, RNF-8 · casos 10, 29
       Configuración copiada de `nestjs-tp` y ajustada (`package.json` con `pg` y sin SQLite,
       tsconfig, oxlint, vitest unit/e2e, `.gitignore`, `.env.example`); `main.ts`, `app.module.ts`,
       `app.setup.ts` (prefijo `/api`, `ValidationPipe` con `forbidNonWhitelisted`, filtro de errores,

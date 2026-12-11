@@ -1,0 +1,4 @@
+# Scripts de instalación que pnpm deja (o no) ejecutar:
+# - @scarf/scarf (llega con Swagger UI) solo envía telemetría de instalación: se bloquea.
+allowBuilds:
+  '@scarf/scarf': false

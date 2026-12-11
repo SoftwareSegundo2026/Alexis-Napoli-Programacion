@@ -20,6 +20,12 @@ CI). Respecto de esa base:
 
 ## Hallazgos que definen el diseño (verificados el 11/12/2026)
 
+> **Corrección en T1:** se creía que se instalarían las mismas versiones de `nestjs-tp`
+> (`typeorm` 1.1.3). El lockfile copiado seguía instalando `better-sqlite3` (peer opcional de
+> `typeorm`), así que se regeneró desde cero dentro de los mismos rangos: quedó `typeorm` 1.1.4 y
+> `@nestjs/*` 12.6.3. Se comprobó en 1.1.4 que `SelectQueryBuilder.js` sigue generando
+> `FOR UPDATE` (líneas 1632–1648) y que `PostgresDriver` sigue usando `mixedDateToDateString`.
+
 - **TypeORM 1.1.3 soporta bloqueos de fila en Postgres**: `setLock('pessimistic_write')` genera
   `FOR UPDATE` (leído en `typeorm/query-builder/SelectQueryBuilder.js`, líneas 1632–1648) → la
   concurrencia de RNF-2 se resuelve bloqueando la fila de la clase o del socio dentro de la
