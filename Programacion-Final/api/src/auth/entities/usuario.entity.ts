@@ -29,7 +29,8 @@ export class Usuario {
   @Column({ name: 'socio_id', type: 'integer', nullable: true })
   socioId: number | null;
 
+  /** Se carga solo cuando se pide; `null` si el usuario no tiene socio (ADMIN). */
   @OneToOne(() => Socio)
   @JoinColumn({ name: 'socio_id' })
-  socio?: Socio;
+  socio?: Socio | null;
 }

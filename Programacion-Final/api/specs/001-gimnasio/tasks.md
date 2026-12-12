@@ -34,7 +34,7 @@ uno por día.
       la función tira error) y `pnpm db:migrate` corre en la base de desarrollo.
       Estimación: 60 min · depende de: T1
 
-- [ ] **T3. Registro, login, JWT y roles.** RF-1 a RF-9, RF-56 (`password`), RF-57 (login), RF-58,
+- [x] **T3. Registro, login, JWT y roles.** RF-1 a RF-9, RF-56 (`password`), RF-57 (login), RF-58,
       RNF-2 (registro simultáneo), RNF-3 · casos 19, 20, 21, 22, 23, 42
       `auth/`: entidad y repositorio de usuarios, `register` (con email de socio existente y sin
       usuario), `login` (mismo mensaje para email o contraseña incorrectos), JWT, guards globales de

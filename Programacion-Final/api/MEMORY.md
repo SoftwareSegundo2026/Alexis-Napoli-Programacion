@@ -7,7 +7,7 @@
 ## Estado de las features
 
 - 000 configuración: hecha.
-- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; T1–T2 hechas, sigue T3). Rama `final-gimnasio`.
+- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloque 1 (T1–T3) hecho, sigue T4). Rama `final-gimnasio`.
 
 ## Uso de IA (declaración exigida por la consigna, README §9)
 
@@ -86,3 +86,27 @@
   unit 43/43 (6 archivos), e2e 14/14 (2 archivos); `pnpm db:migrate` en `gimnasio`: aplicó
   `Inicial1796947200000` y la segunda vez "sin migraciones pendientes"; la app real arranca
   conectada.
+- 11/12 · 001-T3: registro, login, JWT y roles. `auth/`: DTOs (email normalizado a minúsculas
+  antes de validar, RF-57; `password` 8–72 en el registro; en el login no se valida el largo,
+  para que una contraseña mala sea 401 y no 400), `UsuariosRepository`, `AuthService`,
+  controller público, guards globales de sesión y de rol (en ese orden), `@Public()`,
+  `@Roles()`, `@CurrentUser()`. Decisiones: el registro hace el hash ANTES de la transacción y
+  adentro bloquea el socio (`FOR UPDATE`), verifica que no tenga usuario y lo crea; si igual la
+  base rechaza un duplicado (`23505`) se responde 409 (dos defensas). El token lleva `sub` (id como
+  texto, estándar JWT) y `rol`, con HS256 fijo; en cada pedido el guard vuelve a leer el usuario:
+  si ya no existe o su socio está dado de baja → 401 (RF-58), y el rol que vale es el de la base.
+  Las reglas (baja, duplicado) están en el service; el repositorio solo consulta. Los tests de
+  guards usan `ExecutionContextHost` (el contexto real de Nest, de `@nestjs/core/internal`) y los
+  services se arman con `Test.createTestingModule` + `useValue`: así no hacen falta casts
+  (principio 4). Para probar los guards de punta a punta sin rutas de escritura todavía, el e2e
+  usa un controller que existe solo en `test/` (no entra a la app ni a Swagger). Mutaciones: rol
+  ignorado y socio dado de baja habilitado → detectadas (unit y e2e); sin la red del `23505` →
+  detectada por el unit. **Desvío:** sacar el `FOR UPDATE` y la red del `23505` a la vez NO hace
+  fallar el e2e de registros simultáneos (ni con 2 ni con 10 pedidos, 3 corridas cada uno): bcrypt
+  ocupa casi todo el tiempo de cada pedido y los deja en fila, así que el cruce no se produce y no
+  se puede forzar sin `sleep`. Se dejó el test del caso 42 (verifica el resultado) y se descartó el
+  de 10 (no probaba nada más); la mutación obligatoria del candado queda para T8, donde no hay
+  bcrypt. Lint: 9 advertencias corregidas (`unbound-method` con `this: void`, `sort` con
+  comparador). App real: register 404, login 401 con el mensaje genérico, 400 que nombra el campo;
+  Swagger publica las 2 rutas de auth. Gates: lint 0 avisos, build OK, unit 78/78 (9 archivos),
+  e2e 40/40 (3 archivos).
