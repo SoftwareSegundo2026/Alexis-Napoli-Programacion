@@ -7,7 +7,7 @@
 ## Estado de las features
 
 - 000 configuración: hecha.
-- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloque 1 (T1–T3) y T4–T6 hechos, sigue T7). Rama `final-gimnasio`.
+- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloques 1 (T1–T3) y 2 (T4–T7) hechos, sigue T8). Rama `final-gimnasio`.
 
 ## Uso de IA (declaración exigida por la consigna, README §9)
 
@@ -162,3 +162,24 @@
   también las `CANCELADA` (caso 51) y no comparar el cupo con los activos (caso 27, unit y e2e).
   Lint marcó 2 avisos en el test (spread de una instancia de clase) → objeto literal. Gates: lint
   0 avisos, build OK, unit 143/143 (14 archivos), e2e 170/170 (7 archivos).
+- 12/12 · 001-T7: cuotas y pagos. `cuotas/` completo y el `Clock` registrado como provider
+  global (`CommonModule`); los e2e lo fijan con `withFixedClock` (`test/helpers/clock.ts`), así
+  "hoy" es el 11/12/2026 cualquier día que se corran (RNF-8). `common/dates.ts`: `isRealDate`
+  (`2026-02-30` y `11/12/2026` no pasan) y `addDays`, en UTC para que un cambio de horario no
+  corra el día; sin librerías. Decisiones: el alta corre en una transacción con el socio
+  bloqueado (dos altas simultáneas no se superponen); orden: período a más de 365 días (400) →
+  socio inexistente o dado de baja (404) → plan (404) → superposición (409); dos períodos con
+  extremos incluidos se superponen si `a.periodo <= b.fin` y `a.fin >= b.periodo`. Monto y
+  `fechaFin` se copian del plan al crear (caso 33). `VENCIDA` se calcula al leer y el filtro
+  `estado=VENCIDA` se traduce a `PENDIENTE` con `fecha_fin < hoy`; las fechas `AAAA-MM-DD` se
+  comparan como texto. El pago bloquea la cuota (`FOR UPDATE`): ya `PAGA` → 409 sin tocar la
+  fecha; cuota de un socio dado de baja → 404 (RF-18). El listado sin `socioId` incluye las cuotas
+  de socios dados de baja (historial; la spec solo pide sacarlos del listado de socios).
+  `fechaPago` se responde en ISO 8601. Rojo: 404 de rutas inexistentes y "Cannot find module".
+  Tropiezo: 2 unit fallaron por un mock mal escrito (`insert` recibe `(tx, datos)`, el mock
+  tomaba `(datos)`); se corrigió el test, no el código. Mutaciones: superposición sin extremos,
+  `VENCIDA` desde el mismo día y reloj real en vez del inyectado → detectadas; la de `VENCIDA`
+  solo la vio el listado porque el test de RF-34 comparaba contra la respuesta del alta (también
+  mutada): se endureció para exigir los literales. App real: arranca con el reloj global,
+  publica las 13 rutas de los bloques 1–2 y `GET /api/cuotas` sin token → 401. Gates: lint 0
+  avisos, build OK, unit 182/182 (16 archivos), e2e 200/200 (8 archivos).

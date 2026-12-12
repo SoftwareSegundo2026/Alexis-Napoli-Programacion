@@ -74,7 +74,7 @@ uno por día.
       Hecho cuando: `pnpm test` pasa `clases.service.spec`; `pnpm test:e2e` pasa `clases.e2e`.
       Estimación: 60 min · depende de: T5
 
-- [ ] **T7. Cuotas y pagos.** RF-31 a RF-36, RF-54, RF-59 (`socioId`, `estado`) · casos 25, 26, 33,
+- [x] **T7. Cuotas y pagos.** RF-31 a RF-36, RF-54, RF-59 (`socioId`, `estado`) · casos 25, 26, 33,
       39, 40, 44 (`estado=PAGADA`), 45 (cuotas), 46 (cuota inexistente)
       `cuotas/` completo: alta con monto y fecha de fin fijos (bloqueando el socio para la
       superposición), `VENCIDA` calculada al leer, pago, listado y consulta por id.
