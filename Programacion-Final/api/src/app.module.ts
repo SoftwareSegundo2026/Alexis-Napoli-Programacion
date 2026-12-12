@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module.js';
+import { ClasesModule } from './clases/clases.module.js';
 import { validateEnv } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { InstructoresModule } from './instructores/instructores.module.js';
@@ -22,6 +23,7 @@ import { SociosModule } from './socios/socios.module.js';
     SociosModule,
     PlanesModule,
     InstructoresModule,
+    ClasesModule,
   ],
 })
 export class AppModule {}

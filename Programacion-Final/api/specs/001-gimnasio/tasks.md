@@ -65,7 +65,7 @@ uno por día.
       `pnpm test:e2e` pasa `planes.e2e` e `instructores.e2e`.
       Estimación: 45 min · depende de: T3
 
-- [ ] **T6. Clases con cupo disponible.** RF-25 a RF-30, RF-56 (`cupo`, `hora`), RF-59 (`diaSemana`,
+- [x] **T6. Clases con cupo disponible.** RF-25 a RF-30, RF-56 (`cupo`, `hora`), RF-59 (`diaSemana`,
       `instructorId`, `conCupo`) · casos 27, 28 (clase con inscripciones), 34 (cupo), 44 (filtros de
       clases), 51
       `clases/` completo: listado paginado con `inscriptos` y `cupoDisponible` calculados, filtros

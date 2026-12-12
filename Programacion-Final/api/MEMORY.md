@@ -7,7 +7,7 @@
 ## Estado de las features
 
 - 000 configuración: hecha.
-- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloque 1 (T1–T3), T4 y T5 hechos, sigue T6). Rama `final-gimnasio`.
+- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloque 1 (T1–T3) y T4–T6 hechos, sigue T7). Rama `final-gimnasio`.
 
 ## Uso de IA (declaración exigida por la consigna, README §9)
 
@@ -145,3 +145,20 @@
   e2e y "Cannot find module"/"is not a function" en unit. Mutaciones detectadas: `POST /planes`
   sin `@Roles` (falla el 403 del CLIENTE) y precio sin límite de decimales (falla `10.123`).
   Gates: lint 0 avisos, build OK, unit 130/130 (13 archivos), e2e 134/134 (6 archivos).
+- 12/12 · 001-T6: clases con cupo disponible. `clases/` completo. Listado paginado por `id`
+  (RF-25) con filtros `diaSemana`, `instructorId` y `conCupo` combinables (RF-26); sin `conCupo`
+  salen también las llenas (A1); `conCupo=false` equivale a no mandarlo; un `instructorId`
+  inexistente da `200` vacío (RF-59). Decisiones: `inscriptos` y `cupoDisponible` se calculan en
+  dos pasos (la página de clases y después un `COUNT … GROUP BY` de las `ACTIVA` de esas clases),
+  así el repositorio devuelve entidades tipadas sin consultas raw para las filas; `conCupo=true`
+  compara `cupo` con una subconsulta `COUNT` en el `WHERE` (el `total` respeta el filtro). El
+  `COUNT` llega como texto (`bigint`) y se convierte. La edición corre en una transacción con la
+  clase bloqueada (`FOR UPDATE`): contar los activos y guardar el cupo nuevo no se puede cruzar
+  con una inscripción (prepara el caso 38 de T8); orden: clase 404 → instructor 404 → cupo menor
+  que los activos 409 (igual a los activos se permite). El borrado da 409 con cualquier
+  inscripción, también solo canceladas (historial, RF-30), con la red de la clave foránea. La
+  respuesta incluye `instructorId` (no el instructor anidado: la spec no lo pide). Rojo: 404 de
+  la ruta inexistente y "Cannot find module". Mutaciones detectadas: ignorar `conCupo`, contar
+  también las `CANCELADA` (caso 51) y no comparar el cupo con los activos (caso 27, unit y e2e).
+  Lint marcó 2 avisos en el test (spread de una instancia de clase) → objeto literal. Gates: lint
+  0 avisos, build OK, unit 143/143 (14 archivos), e2e 170/170 (7 archivos).
