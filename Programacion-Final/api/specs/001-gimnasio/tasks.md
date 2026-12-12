@@ -96,7 +96,7 @@ uno por día.
       `FOR UPDATE`) hace fallar el test de concurrencia (se registra en `MEMORY.md`).
       Estimación: 90 min · depende de: T4, T6, T7
 
-- [ ] **T9. Seed, Swagger completo, colección `.http` y README.** RF-51, RF-52 · casos 43, 49
+- [x] **T9. Seed, Swagger completo, colección `.http` y README.** RF-51, RF-52 · casos 43, 49
       `database/seed.ts` y `pnpm seed`; decoradores de Swagger que falten; `test/docs.e2e`
       (contrato de rutas); `gimnasio.http` (login, socios, cuotas, inscripción y sus errores);
       `README.md` (DER en Mermaid, endpoints, variables, cómo correr, aviso de que el seed borra todo,

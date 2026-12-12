@@ -7,7 +7,7 @@
 ## Estado de las features
 
 - 000 configuración: hecha.
-- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloques 1 (T1–T3) y 2 (T4–T7) hechos, T8 hecha, sigue T9). Rama `final-gimnasio`.
+- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloques 1 (T1–T3) y 2 (T4–T7) hechos, T8 y T9 hechas, sigue T10). Rama `final-gimnasio`.
 
 ## Uso de IA (declaración exigida por la consigna, README §9)
 
@@ -213,3 +213,30 @@
   protegen los dos candados y el índice único. App real: arranca y publica 30 operaciones (las 31
   rutas de la spec menos `/api/docs`); `POST`/`GET /api/inscripciones` sin token → 401. Gates:
   lint 0 avisos, build OK, unit 206/206 (17 archivos), e2e 248/248 (11 archivos).
+- 12/12 · 001-T9: seed, Swagger, colección `.http` y README. `database/seed.ts`:
+  `buildSeedData(hoy)` (función pura: 3 planes Diario/Semanal/Mensual, 2 instructores, 3 clases con
+  cupos 10/5/3, 4 socios ACTIVO/ACTIVO/MOROSO/SUSPENDIDO, 5 cuotas con fechas relativas a hoy:
+  pagas que cubren hoy para los 2 al día, una pendiente futura, una vencida del MOROSO y una vieja
+  paga) y `seed(dataSource, hoy, contraseñas)`, que en una transacción hace `TRUNCATE … RESTART
+  IDENTITY CASCADE` y recarga; `run-seed.ts` es el script de `pnpm seed` (reloj de la app y
+  contraseñas de `SEED_ADMIN_PASSWORD`/`SEED_CLIENTE_PASSWORD`, 8 a 72 caracteres, agregadas a
+  `.env.example`). Decisiones: separar datos, carga y script (el e2e prueba la carga sin correr el
+  script; "Corrección en T9" en el plan); `fechaPago` fija al mediodía del primer día de la cuota
+  y no "ahora", si no dos cargas el mismo día no dan lo mismo (RF-51); el hash usa
+  `BCRYPT_ROUNDS` del registro. `test/docs.e2e`: **lee la tabla "Rutas" de `spec.md`** (no una
+  copia) y exige que el documento OpenAPI publique exactamente esas rutas, con su respuesta
+  exitosa, el esquema Bearer y el 401 en las protegidas, el 403 en las de ADMIN y 400/404 en las
+  de `:id`; `GET /api/docs` no se compara porque es la página misma (lo prueba `app.e2e`;
+  "Corrección en T9" en el plan). `gimnasio.http` (REST Client): 35 pedidos en orden después de
+  un seed, cada uno con `# Esperado: <código>`. `README.md`: DER en Mermaid, cálculo del cupo
+  disponible, reglas y orden de errores de la inscripción, endpoints, variables, pasos, aviso de
+  que el seed borra todo, usuarios de ejemplo y justificación de `bcryptjs`. Rojo: "Cannot find
+  module" (seed). **`docs.e2e` pasó en verde de entrada** (el Swagger ya estaba completo desde
+  T3–T8), así que se probó con mutaciones, todas detectadas: sin `@ApiForbiddenResponse` en
+  cuotas → falla "ADMIN documenta el 403"; `@ApiExcludeEndpoint` en cancelar → falla "coinciden
+  exactamente". Mutaciones del seed detectadas: `fechaPago = new Date()` → falla "dos veces dan lo
+  mismo"; sin `RESTART IDENTITY` → fallan los ids y el resto. Verificación real: `pnpm seed` en la
+  base `gimnasio` (fecha 2026-12-12; sin contraseñas falla nombrando la variable) y la colección
+  `.http` ejecutada contra la app levantada con un script del scratchpad que compara cada código:
+  35/35 OK, cada error con su mensaje (y la cuota del MOROSO informada `VENCIDA`). Gates: lint 0
+  avisos, build OK, unit 217/217 (18 archivos), e2e 259/259 (13 archivos).

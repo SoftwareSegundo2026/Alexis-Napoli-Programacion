@@ -178,10 +178,20 @@ Además, en la raíz del repo: `.github/workflows/ci.yml` suma el job `final-gat
     las fechas de las cuotas salen de `Clock.today()` (RF-51). Las contraseñas de los usuarios de
     ejemplo vienen de `SEED_ADMIN_PASSWORD` y `SEED_CLIENTE_PASSWORD` (en `.env.example` con valores
     de ejemplo, documentados en el README).
+    > **Corrección en T9:** el plan listaba solo `database/seed.ts`. Se separó en `seed.ts` (los
+    > datos, como función pura `buildSeedData(hoy)`, y la carga `seed(dataSource, hoy, …)`) y
+    > `run-seed.ts` (el script de `pnpm seed`), igual que `migrate.ts` + `database-admin.ts`: así el
+    > e2e llama a la carga sin ejecutar el script. Además, la `fechaPago` de las cuotas pagas es el
+    > mediodía de su primer día y no "ahora", para que dos cargas el mismo día den el mismo
+    > contenido (RF-51).
 
 15. **Swagger en `/api/docs`** (JSON en `/api/docs-json`) con los decoradores de cada DTO y ruta, y
     el esquema Bearer. Un test e2e compara las rutas del documento con la tabla "Rutas" de la spec
     (RF-52, caso 49).
+    > **Corrección en T9:** la tabla "Rutas" incluye `GET /api/docs`, pero esa ruta es la página de
+    > la documentación misma y Swagger no se publica a sí mismo como operación. El test lee la tabla
+    > de `spec.md`, compara las otras 30 rutas con el documento y deja `/api/docs` a `app.e2e`
+    > (que verifica su `200`).
 
 16. **CI**: un job nuevo `final-gates` en el `ci.yml` de la raíz (no un archivo aparte, así queda
     junto al de `nestjs-tp`), con un contenedor `postgres:18` como servicio y
