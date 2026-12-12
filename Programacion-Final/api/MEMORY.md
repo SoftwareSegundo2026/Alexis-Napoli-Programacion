@@ -7,7 +7,7 @@
 ## Estado de las features
 
 - 000 configuración: hecha.
-- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloque 1 (T1–T3) y T4 hechos, sigue T5). Rama `final-gimnasio`.
+- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloque 1 (T1–T3), T4 y T5 hechos, sigue T6). Rama `final-gimnasio`.
 
 ## Uso de IA (declaración exigida por la consigna, README §9)
 
@@ -130,3 +130,18 @@
   `UPDATE` de afuera espera el candado que tiene la propia transacción. Era una mala mutación,
   no un test malo; se reemplazó. Gates: lint 0 avisos, build OK, unit 106/106 (11 archivos), e2e
   93/93 (4 archivos).
+- 11/12 · 001-T5: planes e instructores. CRUD completo en `planes/` e `instructores/`: los `GET`
+  son para cualquier autenticado (RF-9) y las escrituras llevan `@Roles('ADMIN')` por ruta.
+  Decisiones: los listados devuelven un arreglo ordenado por `id`, sin paginar (RF-19 y RF-23 no
+  piden paginación, a diferencia de RF-10/25/33/48). `precioMensual` se valida como número JSON
+  (`"1500"` como texto → 400) con `maxDecimalPlaces: 2`, `> 0` y `≤ 1.000.000`; se guarda con
+  `toFixed(2)` (la columna es `numeric`) y se responde con `Number(...)`. El nombre de plan único
+  distingue mayúsculas (como el `UNIQUE` de la base; la spec no pide otra cosa). Borrar un plan con
+  cuotas o un instructor con clases → 409, con dos defensas: la verificación en el service y, si
+  algo se crea en el medio, la clave foránea de la base (`23503`, nuevo `isForeignKeyViolation`)
+  también da 409 en vez de 500. Nuevo `IsShortText(campo)` (texto de 1 a 100 sin solo espacios,
+  RF-56) para nombre y especialidad; el DTO de socios no se tocó (ya validaba lo mismo). Helpers de
+  e2e nuevos: `insertInstructor`, `insertPlan`, `insertCuota`. Rojo: 404 de rutas inexistentes en
+  e2e y "Cannot find module"/"is not a function" en unit. Mutaciones detectadas: `POST /planes`
+  sin `@Roles` (falla el 403 del CLIENTE) y precio sin límite de decimales (falla `10.123`).
+  Gates: lint 0 avisos, build OK, unit 130/130 (13 archivos), e2e 134/134 (6 archivos).

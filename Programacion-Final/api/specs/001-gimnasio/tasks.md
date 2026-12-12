@@ -57,7 +57,7 @@ uno por día.
       de email, baja que cancela inscripciones y bloquea el login).
       Estimación: 75 min · depende de: T3
 
-- [ ] **T5. Planes e instructores.** RF-19 a RF-24, RF-56 (`precioMensual`, `duracionDias`,
+- [x] **T5. Planes e instructores.** RF-19 a RF-24, RF-56 (`precioMensual`, `duracionDias`,
       `especialidad`) · casos 28 (plan con cuotas, instructor con clases), 34 (plan e instructor)
       `planes/` e `instructores/` completos (CRUD, nombre de plan único, borrado con `409` si está en
       uso).
