@@ -43,6 +43,8 @@ CI). Respecto de esa base:
 - **A verificar en T2 con la base real** (no se pudo antes porque la contraseña de PostgreSQL está
   solo en el `.env` del usuario): que `numeric` llega como texto (se convierte a número en el DTO
   de salida) y que la violación de un índice único llega con el código `23505`.
+  **Verificado en T2** (`test/database.e2e-spec.ts`, PostgreSQL 18.4): `numeric(10,2)` llega como
+  `'1500.50'`, `date` como `'2026-12-11'`, el índice único da `23505` y un `CHECK` da `23514`.
 
 ## Estructura
 

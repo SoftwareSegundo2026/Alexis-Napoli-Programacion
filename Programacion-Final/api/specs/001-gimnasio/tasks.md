@@ -23,7 +23,7 @@ uno por día.
       `app.e2e` (`GET /api/docs` 200); `pnpm lint` y `pnpm build` en verde.
       Estimación: 45 min · depende de: —
 
-- [ ] **T2. Base de datos, migración inicial y entorno de e2e.** RNF-7, RNF-1 (runner)
+- [x] **T2. Base de datos, migración inicial y entorno de e2e.** RNF-7, RNF-1 (runner)
       Entidades de las 7 tablas, migración inicial (claves foráneas, `CHECK`, índice único parcial de
       inscripción activa, único de `usuario.socio_id` y de emails), `data-source.ts`, `pnpm db:migrate`,
       `TransactionRunner`, y en `test/`: `global-setup.ts` (crea `<DB_NAME>_test` vacía y migra) y los

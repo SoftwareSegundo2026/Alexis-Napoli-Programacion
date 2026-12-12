@@ -7,7 +7,7 @@
 ## Estado de las features
 
 - 000 configuración: hecha.
-- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; T1 hecha, sigue T2). Rama `final-gimnasio`.
+- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; T1–T2 hechas, sigue T3). Rama `final-gimnasio`.
 
 ## Uso de IA (declaración exigida por la consigna, README §9)
 
@@ -67,3 +67,22 @@
   el caso de las 23:30. App real verificada con el `.env` del usuario: `/api/docs` y
   `/api/docs-json` 200, ruta inexistente 404 con el formato de error. Gates: lint 0 errores, build
   OK, unit 40/40 (5 archivos), e2e 3/3 (1 archivo).
+- 11/12 · 001-T2: base de datos. Entidades de las 7 tablas (cada una en la carpeta de su módulo,
+  con `ManyToOne` para las relaciones del DOMINIO §2 y la columna de la clave foránea a la vista).
+  Migración inicial escrita a mano: claves foráneas sin cascada (el historial no se borra),
+  `CHECK` de estados, cupo, hora, precio, duración y emails en minúsculas, índice único parcial
+  `(socio_id, clase_id) WHERE estado = 'ACTIVA'` y únicos de `usuario.socio_id` y de emails; el
+  usuario `ADMIN` tiene email y no socio, el `CLIENTE` al revés (un `CHECK` lo exige).
+  `TransactionRunner` sobre `dataSource.transaction`. `pnpm db:migrate` crea la base si no existe
+  y migra. Decisiones: los e2e **borran y recrean** `<DB_NAME>_test` en cada corrida
+  (`globalSetup`) y le pasan el nombre a cada archivo con `provide/inject` de Vitest: prueban las
+  migraciones desde cero y nunca tocan la base de desarrollo. Para crear la base se usa un
+  `DataSource` de TypeORM contra la base `postgres` (no hizo falta `pg` directo ni `@types/pg`,
+  que no está en el plan); como `CREATE DATABASE` no acepta parámetros, el nombre se escapa con
+  `quoteIdentifier`. Hallazgos del plan verificados con la base real: `numeric` → texto, `date` →
+  `AAAA-MM-DD`, único → `23505`, `CHECK` → `23514`. Los tests pasaron en verde de entrada, así
+  que se probaron con 2 mutaciones, las dos detectadas: índice no único → falla el test del
+  `23505`; runner sin transacción → falla el test del rollback. Gates: lint 0 errores, build OK,
+  unit 43/43 (6 archivos), e2e 14/14 (2 archivos); `pnpm db:migrate` en `gimnasio`: aplicó
+  `Inicial1796947200000` y la segunda vez "sin migraciones pendientes"; la app real arranca
+  conectada.
