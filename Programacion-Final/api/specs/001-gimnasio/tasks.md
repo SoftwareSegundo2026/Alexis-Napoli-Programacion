@@ -46,7 +46,7 @@ uno por día.
 
 ## Bloque 2 — Dominio (sábado 12 y domingo 13)
 
-- [ ] **T4. Socios: búsqueda, paginación, alta, edición y baja.** RF-10 a RF-18, RF-56 (`nombre`,
+- [x] **T4. Socios: búsqueda, paginación, alta, edición y baja.** RF-10 a RF-18, RF-56 (`nombre`,
       `email`), RF-57, RF-58 (de punta a punta), RF-59 (`estado`) · casos 14, 15, 16, 17, 18, 30, 32,
       34 (socio), 35, 41, 47, 50
       `common/pagination/` (DTO y respuesta `{ data, total, page, limit }`), `socios/` completo. La

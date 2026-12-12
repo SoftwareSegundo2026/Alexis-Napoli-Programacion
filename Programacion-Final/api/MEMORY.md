@@ -7,7 +7,7 @@
 ## Estado de las features
 
 - 000 configuración: hecha.
-- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloque 1 (T1–T3) hecho, sigue T4). Rama `final-gimnasio`.
+- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloque 1 (T1–T3) y T4 hechos, sigue T5). Rama `final-gimnasio`.
 
 ## Uso de IA (declaración exigida por la consigna, README §9)
 
@@ -110,3 +110,23 @@
   comparador). App real: register 404, login 401 con el mensaje genérico, 400 que nombra el campo;
   Swagger publica las 2 rutas de auth. Gates: lint 0 avisos, build OK, unit 78/78 (9 archivos),
   e2e 40/40 (3 archivos).
+- 11/12 · 001-T4: socios. `common/pagination/` (`PaginationQueryDto` con `page` 1 y `limit` 10
+  por defecto, máximo 100, convertidos de texto con `@Type`; `Paginated<T>`) y `socios/` completo
+  (repository, service, controller con `@Roles('ADMIN')` en toda la clase, DTOs de alta, edición,
+  query y respuesta). Decisiones: `buscar` usa `ILIKE` con `%` y `_` escapados (si no, `buscar=%`
+  devolvía todos); al ordenar por nombre o email se desempata por `id` (paginación estable); el
+  listado y el `GET`/`PUT` por id filtran `fechaBaja IS NULL`, pero la unicidad del email mira a
+  todos los socios (RF-17); edición: primero 404, después 409; `PUT` exige los 3 campos; la
+  respuesta no incluye `fechaBaja`. Baja en una transacción: bloquea el socio (`FOR UPDATE`), 404
+  si ya estaba dado de baja, marca `fecha_baja = now()` (fecha de auditoría, no regla de negocio:
+  por eso no hizo falta registrar el `Clock`) y cancela sus inscripciones `ACTIVA` (el cupo
+  disponible se calcula, así que se libera solo). La cancelación vive en `SociosRepository`
+  porque el módulo de inscripciones llega en T8. Helper de e2e nuevo: `test/helpers/domain.ts`
+  (clases e inscripciones insertadas directo). Rojo: "Cannot find module" (código nuevo). Los e2e
+  no se vieron en rojo antes del código: se probaron con 3 mutaciones, todas detectadas por su
+  test (listado sin `fechaBaja IS NULL`, búsqueda sin escapar, baja partida en dos transacciones
+  → falla el test de atomicidad, que usa un repositorio que cancela y después tira error).
+  **Trampa:** una primera mutación (hacer `markBaja` fuera de la transacción) colgó los e2e: el
+  `UPDATE` de afuera espera el candado que tiene la propia transacción. Era una mala mutación,
+  no un test malo; se reemplazó. Gates: lint 0 avisos, build OK, unit 106/106 (11 archivos), e2e
+  93/93 (4 archivos).

@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module.js';
 import { validateEnv } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
+import { SociosModule } from './socios/socios.module.js';
 
 /**
  * Módulo raíz. `ConfigModule` lee el `.env` y lo valida al arrancar (RNF-3):
@@ -16,6 +17,7 @@ import { DatabaseModule } from './database/database.module.js';
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     DatabaseModule,
     AuthModule,
+    SociosModule,
   ],
 })
 export class AppModule {}
