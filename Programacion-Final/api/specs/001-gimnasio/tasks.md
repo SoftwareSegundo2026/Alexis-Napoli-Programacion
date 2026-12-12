@@ -84,7 +84,7 @@ uno por día.
 
 ## Bloque 3 — Operación y entrega (domingo 13 y lunes 14 hasta las 12:00)
 
-- [ ] **T8. Inscripción transaccional, cancelación y listado.** RF-37 a RF-50, RF-55, RF-59
+- [x] **T8. Inscripción transaccional, cancelación y listado.** RF-37 a RF-50, RF-55, RF-59
       (`claseId`, `socioId`), RNF-1, RNF-2 · casos 1–9, 11, 12, 13, 24, 31, 36, 37, 38, 45
       (inscripciones), 46 (inscripción ajena), 48, 52
       `inscripciones/` completo: `POST` en una transacción (bloquea socio → clase; orden de errores de

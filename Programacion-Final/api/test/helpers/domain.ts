@@ -63,6 +63,16 @@ export async function insertCuota(
   return rows[0].id;
 }
 
+/** Marca `PAGA` una cuota (como si se hubiera pagado ahora). */
+export async function pagarCuota(dataSource: DataSource, cuotaId: number): Promise<void> {
+  await dataSource.query(`UPDATE cuota SET estado = 'PAGA', fecha_pago = now() WHERE id = $1`, [cuotaId]);
+}
+
+/** Cambia el estado de un socio (`ACTIVO`, `MOROSO`, `SUSPENDIDO`). */
+export async function setEstadoSocio(dataSource: DataSource, socioId: number, estado: string): Promise<void> {
+  await dataSource.query(`UPDATE socio SET estado = $2 WHERE id = $1`, [socioId, estado]);
+}
+
 /** Inscribe a un socio en una clase (por defecto `ACTIVA`); devuelve el id. */
 export async function insertInscripcion(
   dataSource: DataSource,

@@ -7,7 +7,7 @@
 ## Estado de las features
 
 - 000 configuración: hecha.
-- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloques 1 (T1–T3) y 2 (T4–T7) hechos, sigue T8). Rama `final-gimnasio`.
+- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloques 1 (T1–T3) y 2 (T4–T7) hechos, T8 hecha, sigue T9). Rama `final-gimnasio`.
 
 ## Uso de IA (declaración exigida por la consigna, README §9)
 
@@ -183,3 +183,33 @@
   mutada): se endureció para exigir los literales. App real: arranca con el reloj global,
   publica las 13 rutas de los bloques 1–2 y `GET /api/cuotas` sin token → 401. Gates: lint 0
   avisos, build OK, unit 182/182 (16 archivos), e2e 200/200 (8 archivos).
+- 12/12 · 001-T8: inscripción transaccional, cancelación y listado. `inscripciones/` completo
+  (DTOs, repository, service, controller, module). Inscribir corre en UNA transacción: bloquea el
+  socio y después la clase (`FOR UPDATE`, siempre en ese orden para que dos transacciones no se
+  esperen en círculo) y verifica en el orden de RF-43: socio inexistente o dado de baja 404 →
+  clase 404 → socio no `ACTIVO` 403 → sin cuota `PAGA` con `periodo ≤ hoy ≤ fechaFin` 403 →
+  duplicada 409 → sin cupo 409 (`activas ≥ cupo`). La fecha sale del `Clock` (RNF-8). Si igual la
+  base rechaza una segunda `ACTIVA` (`23505`, índice único parcial) se responde 409: se captura
+  FUERA del `runner.run`, así la transacción ya se deshizo. Cancelar bloquea la inscripción (la
+  segunda de 5 cancelaciones simultáneas la ve `CANCELADA` → 409); el cupo disponible se calcula,
+  así que sube solo. Listado y consulta por id para `ADMIN` y `CLIENTE`: el `CLIENTE` ve solo las
+  de su socio y un `socioId` ajeno (exista o no) da 403 (RF-50 sobre RF-59). Decisiones: el módulo
+  tiene su propio repositorio con `lockSocio`/`lockClase`/`countActivas` en vez de importar los
+  repositorios de socios y clases (mismo criterio que cuotas en T7: cada módulo no depende de las
+  piezas internas de otro); el listado incluye inscripciones de socios dados de baja (historial,
+  como cuotas); el service arma un objeto de filtros literal (`InscripcionesFiltros`) en vez de
+  hacer spread del DTO (lint `no-misused-spread`). Tests: `inscripciones.service.spec` (24),
+  `inscripciones.e2e` (41), `inscripciones-atomicidad.e2e` (inscribir y cancelar con un
+  repositorio que escribe y después falla → 500 sin cambios, caso 11) e
+  `inscripciones-concurrencia.e2e` (3 de 10, 1 de 5, 5 cancelaciones, baja + inscripción, cupo
+  editado + inscripciones; todo con `Promise.all`, sin `sleep`). Helpers nuevos: `pagarCuota`,
+  `setEstadoSocio`. Rojo: "Cannot find module" en unit y 404 de ruta inexistente en e2e (45 en
+  rojo). **Mutaciones** (las exige la tarea): sin `FOR UPDATE` en la clase → el caso 38 falló 8 de
+  8 corridas (5 activas con cupo 2) y el caso 12 falló 4 de 8 (llegó a dar 4 y 5 × 201 con cupo
+  3); sin `FOR UPDATE` en el socio → el caso 37 falló 3 de 3 (5 inscripciones activas de socios
+  dados de baja). **Desvío (honesto):** el test de "3 de 10" por sí solo detecta la mutación solo
+  la mitad de las veces (los pedidos llegan algo escalonados por HTTP); la suite de concurrencia
+  la detecta siempre por el caso 38. El caso 13 (mismo socio) no cae con una sola mutación: lo
+  protegen los dos candados y el índice único. App real: arranca y publica 30 operaciones (las 31
+  rutas de la spec menos `/api/docs`); `POST`/`GET /api/inscripciones` sin token → 401. Gates:
+  lint 0 avisos, build OK, unit 206/206 (17 archivos), e2e 248/248 (11 archivos).

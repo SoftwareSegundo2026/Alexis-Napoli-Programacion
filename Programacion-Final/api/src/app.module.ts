@@ -6,6 +6,7 @@ import { CommonModule } from './common/common.module.js';
 import { CuotasModule } from './cuotas/cuotas.module.js';
 import { validateEnv } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
+import { InscripcionesModule } from './inscripciones/inscripciones.module.js';
 import { InstructoresModule } from './instructores/instructores.module.js';
 import { PlanesModule } from './planes/planes.module.js';
 import { SociosModule } from './socios/socios.module.js';
@@ -28,6 +29,7 @@ import { SociosModule } from './socios/socios.module.js';
     InstructoresModule,
     ClasesModule,
     CuotasModule,
+    InscripcionesModule,
   ],
 })
 export class AppModule {}
