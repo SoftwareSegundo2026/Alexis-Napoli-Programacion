@@ -116,7 +116,22 @@ uno por día.
       commitea sin `[x]` y se marca después de la corrida.
       Estimación: 30 min + espera de CI · depende de: T9
 
-Después de T10: `validate.md`, push con OK, PR, merge del usuario, CI en `main` y entrega en
+## Hallazgo del validate (13/12)
+
+- [ ] **T11. Tests unitarios por RF.** RNF-5 (precisión tras la validación), RF-11, RF-12, RF-47,
+      RF-52, RF-56, RF-59 · casos 34, 44, 7, 49
+      La rúbrica (ítem 6) pide ≥ 1 unitario y ≥ 1 e2e por RF; el validate encontró 6 RF con solo
+      e2e. Tests unitarios nuevos (sin cambiar el comportamiento): query de socios (valores
+      permitidos, orden por defecto `id asc`), validación de cada DTO de entrada (límites de
+      RF-56) y de las queries de clases, cuotas e inscripciones (filtros inválidos de RF-59),
+      reinscripción tras cancelar en `inscripciones.service.spec` y el documento de Swagger
+      armado sin base ni HTTP (rutas publicadas y esquema Bearer).
+      Hecho cuando: cada RF-1 a RF-59 tiene al menos un test unitario y uno e2e que lo nombran
+      (script de trazabilidad del validate); los tests nuevos se prueban con mutaciones (pasan en
+      verde de entrada: caracterizan código existente); los 4 gates en verde.
+      Estimación: 45 min · depende de: T10
+
+Después de T11: `validate.md`, push con OK, PR, merge del usuario, CI en `main` y entrega en
 Classroom (link del repo + hash corto + dominio) **antes del lunes 14/12 a las 13:00**.
 
 ## Cobertura
@@ -127,7 +142,7 @@ duración, especialidad), T6 (cupo, hora) · RF-57 T3 (login), T4 (alta y edici�
 T4 (de punta a punta) · RF-59 T4, T6, T7, T8.
 
 **RNF → tarea:** RNF-1 T2 (runner), T4 (baja), T8 · RNF-2 T3 (registro), T8 · RNF-3 T1, T3 · RNF-4
-todas (lint) · RNF-5 todas · RNF-6 T10 · RNF-7 T2 · RNF-8 T1 (reloj), T7, T8.
+todas (lint) · RNF-5 todas, T11 (unit por RF) · RNF-6 T10 · RNF-7 T2 · RNF-8 T1 (reloj), T7, T8.
 
 **Casos → tarea:** 1–9 T8 · 10 T1 · 11–13 T8 · 14–18 T4 · 19–23 T3 · 24 T8 · 25–26 T7 · 27 T6 ·
 28 T5, T6 · 29 T1 · 30 T4 · 31 T8 · 32 T4 · 33 T7 · 34 T4, T5, T6 · 35 T4 · 36–38 T8 · 39–40 T7 ·

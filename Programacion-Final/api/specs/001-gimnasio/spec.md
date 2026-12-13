@@ -328,6 +328,9 @@ Lista completa de rutas de esta spec (RF-52 la compara con la documentación pub
 - **RNF-5 (calidad):** cada RF tiene al menos un test e2e, y la lógica de cada regla de negocio y
   de la inscripción tiene tests unitarios. Los 4 gates (`lint`, `build`, `test`, `test:e2e`) en
   verde localmente y en CI.
+  > **Precisión tras la validación (13/12/2026, aprobada por Alexis Napoli):** cada RF tiene al
+  > menos **un test unitario y uno e2e** que lo nombran, como pide la rúbrica (ítem 6: "≥ 1
+  > unitario y ≥ 1 e2e por RF"). Se cubre con T11.
 - **RNF-6 (CI):** cada push y cada PR hacia `main` corre los 4 gates contra una base PostgreSQL;
   si alguno falla, el PR no se puede mergear. *Cómo se verifica:* una corrida en verde del PR real
   y un PR de prueba con un test en rojo que queda bloqueado (como en el TP-6). La regla de la rama
