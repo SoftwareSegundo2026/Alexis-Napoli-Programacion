@@ -7,8 +7,8 @@
 ## Estado de las features
 
 - 000 configuración: hecha.
-- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloques 1 (T1–T3) y 2 (T4–T7) hechos, T1–T11 hechas) y **validada** (VEREDICTO: APROBADO, 13/12). Rama en el PR #7; falta el merge y la
-  CI en `main`. Rama `final-gimnasio`.
+- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloques 1 (T1–T3) y 2 (T4–T7) hechos, T1–T11 hechas), validada (VEREDICTO: APROBADO) y **cerrada** (13/12): PR #7 mergeado, CI en
+  `main` en verde. Rama `final-gimnasio`.
 
 ## Uso de IA (declaración exigida por la consigna, README §9)
 
@@ -294,3 +294,7 @@
   la rúbrica pide unit + e2e por RF → T11 (ver arriba). Lección: comparar la spec con la rúbrica
   en el clarify, no recién en el validate (la RNF-5 era más laxa que el ítem 6). Trampa: al contar
   tests con `find -name "*.spec.ts"` se pierden los e2e (`*.e2e-spec.ts`): usar `"*spec.ts"`.
+- 13/12 · 001 cierre: el usuario mergeó el PR #7 (merge común, `main` en `76a8c88`). CI en `main`
+  en verde (lint 0 avisos, unit 271/271, e2e 259/259):
+  https://github.com/SoftwareSegundo2026/Alexis-Napoli-Programacion/actions/runs/49160361454 —
+  nota "Actualización tras el merge" en el validate por un PR chico. Feature cerrada.

@@ -19,7 +19,7 @@ consigna (`../README.md`, `../DOMINIO.md`, `../RUBRICA.md`, `../ENTREGA.md`), el
 |---|---|---|
 | `pnpm lint` | 0 errores, 0 avisos | 0 errores, 0 avisos |
 | `pnpm build` | OK | OK |
-| `pnpm test` | 271/271 (20 archivos) | 217/217 antes de T11; se confirma 271 en la corrida del push del validate |
+| `pnpm test` | 271/271 (20 archivos) | 271/271 (corrida del PR #7 tras el validate y corrida en `main`) |
 | `pnpm test:e2e` | 259/259 (13 archivos) | 259/259 |
 
 Corrida en verde: https://github.com/SoftwareSegundo2026/Alexis-Napoli-Programacion/actions/runs/49154092554
@@ -248,3 +248,14 @@ T8 `8d38a02` · T9 `ffa08f2` · T10 `9ac1991` + cierre `d3e7e4a` · T11 aprobada
 4. **Bonus** (Docker, CD, `/health`, logs estructurados): fuera de alcance de esta spec.
 5. **Después del merge:** verificar la corrida de CI en `main` y entregar en Classroom (link,
    hash corto del último commit de `main` y el dominio) antes del lunes 14/12/2026 a las 13:00.
+
+## Actualización tras el merge (13/12/2026)
+
+- El usuario mergeó el PR #7 (`final-gimnasio` → `main`) con un merge común: `main` quedó en
+  `76a8c88` con un commit por tarea.
+- Corrida de CI del PR con el validate y el README: `final-gates` lint 0 avisos, build OK, unit
+  271/271, e2e 259/259:
+  https://github.com/SoftwareSegundo2026/Alexis-Napoli-Programacion/actions/runs/49159012139
+- **Corrida en `main` en verde** (`final-gates` y `gates`, mismos números):
+  https://github.com/SoftwareSegundo2026/Alexis-Napoli-Programacion/actions/runs/49160361454
+- Esta nota entra a `main` por un PR chico (la rama está protegida). Feature **cerrada**.
