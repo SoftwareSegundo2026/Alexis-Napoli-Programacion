@@ -108,7 +108,7 @@ describe('Inscripciones (e2e)', () => {
       await expect(cupoDisponible(claseId)).resolves.toBe(2);
     });
 
-    it('clase sin cupo disponible → 409, sin inscripción nueva y cupo igual (caso 1)', async () => {
+    it('clase sin cupo disponible → 409, sin inscripción nueva y cupo igual (RF-42, caso 1)', async () => {
       const claseId = await insertClase(dataSource, 1);
       await insertInscripcion(dataSource, await socioAlDia('otro@gym.com'), claseId);
       const socioId = await socioAlDia('ana@gym.com');
@@ -186,7 +186,7 @@ describe('Inscripciones (e2e)', () => {
       expect(response.body).toMatchObject({ message: SOCIO_NO_ACTIVO });
     });
 
-    it('inscripción duplicada (ya ACTIVA en esa clase) → 409 (caso 6)', async () => {
+    it('inscripción duplicada (ya ACTIVA en esa clase) → 409 (RF-41, caso 6)', async () => {
       const socioId = await socioAlDia('ana@gym.com');
       const claseId = await insertClase(dataSource, 5);
       await inscribir(socioId, claseId).expect(201);
@@ -207,7 +207,7 @@ describe('Inscripciones (e2e)', () => {
       expect(response.body).toMatchObject({ message: 'El socio ya está inscripto en la clase' });
     });
 
-    it('socio inexistente, dado de baja, o clase inexistente → 404 (caso 9)', async () => {
+    it('socio inexistente, dado de baja, o clase inexistente → 404 (RF-38, caso 9)', async () => {
       const socioId = await socioAlDia('ana@gym.com');
       const claseId = await insertClase(dataSource);
 
@@ -272,7 +272,7 @@ describe('Inscripciones (e2e)', () => {
       await expect(cupoDisponible(claseId)).resolves.toBe(2);
     });
 
-    it('cancelar una ya cancelada → 409 y el cupo no cambia (caso 8)', async () => {
+    it('cancelar una ya cancelada → 409 y el cupo no cambia (RF-46, caso 8)', async () => {
       const claseId = await insertClase(dataSource, 2);
       const id = await insertInscripcion(dataSource, await socioAlDia('ana@gym.com'), claseId, 'CANCELADA');
 

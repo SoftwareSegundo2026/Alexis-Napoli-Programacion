@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { ApiExceptionFilter } from './common/filters/http-exception.filter.js';
 import { createValidationPipe } from './common/validation/validation.pipe.js';
 
@@ -26,6 +26,15 @@ export function configureApp<T extends INestApplication>(app: T): T {
 }
 
 function setupDocs(app: INestApplication): void {
+  // La ruta es absoluta (no suma el prefijo global): queda en /api/docs.
+  SwaggerModule.setup(DOCS_PATH, app, () => createApiDocument(app));
+}
+
+/**
+ * Arma el documento OpenAPI de la app (RF-52). Separado de `setupDocs` para
+ * poder probarlo en un test unitario, sin base ni HTTP.
+ */
+export function createApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
     .setTitle('API Gimnasio')
     .setDescription(
@@ -39,9 +48,5 @@ function setupDocs(app: INestApplication): void {
       BEARER_SCHEME,
     )
     .build();
-
-  // La ruta es absoluta (no suma el prefijo global): queda en /api/docs.
-  SwaggerModule.setup(DOCS_PATH, app, () =>
-    SwaggerModule.createDocument(app, config),
-  );
+  return SwaggerModule.createDocument(app, config);
 }

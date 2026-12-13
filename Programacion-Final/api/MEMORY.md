@@ -7,7 +7,7 @@
 ## Estado de las features
 
 - 000 configuración: hecha.
-- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloques 1 (T1–T3) y 2 (T4–T7) hechos, T8–T10 hechas, sigue el validate). Rama en el PR #7. Rama `final-gimnasio`.
+- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloques 1 (T1–T3) y 2 (T4–T7) hechos, T8–T11 hechas, sigue el validate). Rama en el PR #7. Rama `final-gimnasio`.
 
 ## Uso de IA (declaración exigida por la consigna, README §9)
 
@@ -259,3 +259,25 @@
   de merge deshabilitado (captura del usuario); se cerró sin mergear y se borró la rama.
   https://github.com/SoftwareSegundo2026/Alexis-Napoli-Programacion/pull/8 · corrida en rojo:
   https://github.com/SoftwareSegundo2026/Alexis-Napoli-Programacion/actions/runs/49155798562
+- 13/12 · 001-T11: tests unitarios por RF (hallazgo del validate). Al recorrer la spec RF por RF
+  contra la consigna se vio que la rúbrica (ítem 6) pide "≥ 1 unitario y ≥ 1 e2e por RF" y
+  nuestra RNF-5 pedía menos (e2e por RF, unit solo para las reglas): RF-11, RF-12, RF-47, RF-52,
+  RF-56 y RF-59 tenían e2e pero ningún unitario propio. Con aprobación del usuario: tarea T11 y
+  "Precisión tras la validación" de RNF-5 en la spec (commit `f2d4a1e`). Tests nuevos:
+  `common/validation/dtos.spec.ts` (cada DTO de entrada con sus límites y extremos válidos, RF-56
+  y caso 34; query de socios con orden por defecto `id asc` y valores permitidos, RF-11/12; filtros
+  inválidos de clases, cuotas e inscripciones, RF-59 y caso 44; todo con `plainToInstance` +
+  `validate` + `firstValidationMessage`, igual que el pipe global), RF-47 en
+  `inscripciones.service.spec` y `app.setup.spec.ts` (RF-52: el documento de Swagger armado con
+  los controllers reales y servicios simulados, sin base ni HTTP, comparado con la tabla "Rutas"
+  de la spec, y el esquema Bearer en todas las rutas salvo auth). Para eso se extrajo
+  `createApiDocument(app)` de `setupDocs` en `app.setup.ts` (mismo documento: el `docs.e2e` sigue
+  en verde) y el parser de la tabla pasó a `test/helpers/spec-routes.ts`, que usan los dos tests.
+  **Tests modificados (no borrados):** `docs.e2e` (solo importa el parser del helper) y 4 nombres
+  de `inscripciones.e2e` (se agregó la etiqueta RF-38, RF-41, RF-42 y RF-46 a los casos 9, 6, 1 y
+  8; lo que verifican no cambió). Los tests nuevos pasaron en verde de entrada (caracterizan código
+  existente): 6 mutaciones aplicadas a la vez, todas detectadas por su test (`MAX_CUPO` 600,
+  orden por defecto `desc`, sin `@IsIn` en el estado de socios y de inscripciones, duplicado
+  invertido en el service, sin `@ApiBearerAuth` en cuotas). Trazabilidad (script del validate):
+  los 59 RF con al menos un unitario y un e2e que los nombran. Gates: lint 0 avisos, build OK,
+  unit 271/271 (20 archivos), e2e 259/259 (13 archivos).

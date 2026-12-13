@@ -118,7 +118,7 @@ uno por día.
 
 ## Hallazgo del validate (13/12)
 
-- [ ] **T11. Tests unitarios por RF.** RNF-5 (precisión tras la validación), RF-11, RF-12, RF-47,
+- [x] **T11. Tests unitarios por RF.** RNF-5 (precisión tras la validación), RF-11, RF-12, RF-47,
       RF-52, RF-56, RF-59 · casos 34, 44, 7, 49
       La rúbrica (ítem 6) pide ≥ 1 unitario y ≥ 1 e2e por RF; el validate encontró 6 RF con solo
       e2e. Tests unitarios nuevos (sin cambiar el comportamiento): query de socios (valores

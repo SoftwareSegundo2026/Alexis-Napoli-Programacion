@@ -191,6 +191,18 @@ describe('InscripcionesService', () => {
       expect(repo.insert).not.toHaveBeenCalled();
     });
 
+    it('reinscribirse tras cancelar: la inscripción CANCELADA no cuenta como duplicada → crea otra ACTIVA (RF-47, caso 7)', async () => {
+      prepararAlta();
+      // El socio tuvo una inscripción en la clase, pero está CANCELADA: no hay ninguna ACTIVA.
+      repo.hasActiva.mockResolvedValue(false);
+
+      const result = await service.create({ claseId: 3, socioId: 7 });
+
+      expect(repo.hasActiva).toHaveBeenCalledWith(TX, 7, 3);
+      expect(repo.insert).toHaveBeenCalledTimes(1);
+      expect(result).toMatchObject({ socioId: 7, claseId: 3, estado: 'ACTIVA' });
+    });
+
     it('si la base rechaza un duplicado (23505) → 409, no 500 (red de seguridad)', async () => {
       prepararAlta();
       repo.insert.mockRejectedValue(uniqueViolation());

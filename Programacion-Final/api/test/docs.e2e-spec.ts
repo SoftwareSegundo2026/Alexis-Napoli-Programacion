@@ -1,30 +1,8 @@
-import { readFileSync } from 'node:fs';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+import { DOCS_PAGE, type RutaDeLaSpec as Ruta, rutasDeLaSpec } from './helpers/spec-routes.js';
 import { createTestApp } from './helpers/test-app.js';
-
-/** Fila de la tabla "Rutas" de la spec. */
-interface Ruta {
-  metodo: string;
-  path: string;
-  rol: string;
-}
-
-/**
- * Lee la tabla "Rutas" de `spec.md` (la fuente de verdad, RF-52): así el
- * test compara la documentación con la spec tal como está, sin una copia.
- * Las rutas `:id` se escriben `{id}` como en OpenAPI.
- */
-function rutasDeLaSpec(): Ruta[] {
-  const spec = readFileSync('specs/001-gimnasio/spec.md', 'utf8');
-  const seccion = spec.split('## Rutas')[1].split('\n## ')[0];
-  return seccion
-    .split('\n')
-    .map((linea) => /^\| `(GET|POST|PUT|DELETE)` \| `([^`]+)` \| ([^|]+) \|/.exec(linea))
-    .filter((match) => match !== null)
-    .map(([, metodo, path, rol]) => ({ metodo, path: path.replace(':id', '{id}'), rol: rol.trim() }));
-}
 
 interface Operacion {
   security?: Record<string, string[]>[];
@@ -39,7 +17,7 @@ describe('Documentación (e2e) — contrato de rutas (RF-52, caso 49)', () => {
   const rutas = rutasDeLaSpec();
   // `/api/docs` es la página de la documentación misma: no se publica como
   // operación del documento (su 200 lo prueba app.e2e).
-  const operacionesEsperadas = rutas.filter((r) => r.path !== '/api/docs');
+  const operacionesEsperadas = rutas.filter((r) => r.path !== DOCS_PAGE);
 
   beforeAll(async () => {
     app = await createTestApp();
