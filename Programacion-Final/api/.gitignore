@@ -1,0 +1,21 @@
+# Compilado y dependencias
+/dist
+/node_modules
+*.tsbuildinfo
+
+# Logs
+*.log
+
+# Tests
+/coverage
+
+# Sistema y editores
+.DS_Store
+/.idea
+.vscode/*
+
+# Variables de entorno: el .env tiene secretos y NUNCA se commitea (RNF-3).
+# Solo se versiona .env.example.
+.env
+.env.*
+!.env.example

@@ -1,0 +1,266 @@
+# Colección de la API del Gimnasio (extensión "REST Client" de VS Code).
+#
+# Antes de empezar:
+#   1. pnpm db:migrate && pnpm seed   (el seed BORRA la base y carga los datos de ejemplo)
+#   2. pnpm start:dev
+#   3. Corré los pedidos EN ORDEN (los ids salen del seed y de los pedidos anteriores).
+#
+# Las contraseñas son las de SEED_ADMIN_PASSWORD y SEED_CLIENTE_PASSWORD del .env
+# (abajo, los valores de ejemplo de .env.example).
+#
+# Datos del seed: socios 1 Ana (ACTIVO, al día, tiene usuario CLIENTE), 2 Bruno (ACTIVO, al día),
+# 3 Carla (MOROSO, cuota vencida), 4 Diego (SUSPENDIDO); clases 1 Yoga (cupo 10),
+# 2 Funcional (cupo 5), 3 Spinning (cupo 3); planes 1 Diario, 2 Semanal, 3 Mensual.
+
+@host = http://localhost:3000/api
+@adminPassword = admin-gimnasio-1
+@clientePassword = cliente-gimnasio-1
+
+### ───────────── Autenticación ─────────────
+
+### Login del ADMIN → accessToken
+# Esperado: 200
+# @name loginAdmin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@gym.com", "password": "{{adminPassword}}" }
+
+###
+@admin = {{loginAdmin.response.body.accessToken}}
+
+### Login del CLIENTE (Ana) → accessToken
+# Esperado: 200
+# @name loginCliente
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana.lopez@gym.com", "password": "{{clientePassword}}" }
+
+###
+@cliente = {{loginCliente.response.body.accessToken}}
+
+### Login con contraseña incorrecta → mismo mensaje que con un email inexistente
+# Esperado: 401
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@gym.com", "password": "otra-clave-123" }
+
+### Sin token → 401
+# Esperado: 401
+GET {{host}}/clases
+
+### ───────────── Socios (solo ADMIN) ─────────────
+
+### Búsqueda sin distinguir mayúsculas, ordenada y paginada
+# Esperado: 200
+GET {{host}}/socios?buscar=ANA&ordenarPor=nombre&orden=asc&page=1&limit=10
+Authorization: Bearer {{admin}}
+
+### Filtro por estado
+# Esperado: 200
+GET {{host}}/socios?estado=MOROSO
+Authorization: Bearer {{admin}}
+
+### Alta de socio (queda con id 5)
+# Esperado: 201
+POST {{host}}/socios
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "nombre": "Eva Torres", "email": "eva.torres@gym.com" }
+
+### Email repetido (aunque cambien las mayúsculas)
+# Esperado: 409
+POST {{host}}/socios
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "nombre": "Otra Eva", "email": "EVA.TORRES@gym.com" }
+
+### Campo no permitido → 400 que nombra el campo
+# Esperado: 400
+POST {{host}}/socios
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "nombre": "Juan", "email": "juan@gym.com", "dni": 123 }
+
+### Un CLIENTE no puede consultar socios
+# Esperado: 403
+GET {{host}}/socios
+Authorization: Bearer {{cliente}}
+
+### ───────────── Planes, instructores y clases ─────────────
+
+### Planes (cualquier usuario autenticado)
+# Esperado: 200
+GET {{host}}/planes
+Authorization: Bearer {{cliente}}
+
+### Clases con su cupo disponible (cupo − inscripciones ACTIVA)
+# Esperado: 200
+GET {{host}}/clases
+Authorization: Bearer {{cliente}}
+
+### Solo las clases con lugar
+# Esperado: 200
+GET {{host}}/clases?conCupo=true&diaSemana=VIERNES
+Authorization: Bearer {{cliente}}
+
+### Alta de una clase con cupo 1 (queda con id 4), para ver el "sin cupo"
+# Esperado: 201
+POST {{host}}/clases
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "nombre": "Personalizado", "instructorId": 1, "diaSemana": "SABADO", "hora": "10:00", "cupo": 1 }
+
+### ───────────── Cuotas y pagos (solo ADMIN) ─────────────
+
+### Cuotas del MOROSO: su cuota impaga figura VENCIDA
+# Esperado: 200
+GET {{host}}/cuotas?socioId=3
+Authorization: Bearer {{admin}}
+
+### Cuota Diaria para Eva que empieza hoy (queda con id 6, PENDIENTE)
+# Esperado: 201
+POST {{host}}/cuotas
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "socioId": 5, "planId": 1, "periodo": "{{$datetime 'YYYY-MM-DD'}}" }
+
+### Otra cuota de Eva el mismo día → se superpone
+# Esperado: 409
+POST {{host}}/cuotas
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "socioId": 5, "planId": 2, "periodo": "{{$datetime 'YYYY-MM-DD'}}" }
+
+### ───────────── Inscripción (operación transaccional) ─────────────
+
+### Eva todavía no pagó → 403 "El socio no tiene una cuota paga que cubra la fecha de hoy"
+# Esperado: 403
+POST {{host}}/inscripciones
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "socioId": 5, "claseId": 1 }
+
+### Pago de la cuota de Eva
+# Esperado: 200
+POST {{host}}/cuotas/6/pago
+Authorization: Bearer {{admin}}
+
+### Pagarla otra vez
+# Esperado: 409
+POST {{host}}/cuotas/6/pago
+Authorization: Bearer {{admin}}
+
+### Ahora Eva sí se inscribe (inscripción id 1)
+# Esperado: 201
+POST {{host}}/inscripciones
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "socioId": 5, "claseId": 1 }
+
+### La misma inscripción otra vez → duplicada
+# Esperado: 409
+POST {{host}}/inscripciones
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "socioId": 5, "claseId": 1 }
+
+### Socio MOROSO (aunque pagara) → 403 "El socio no está activo"
+# Esperado: 403
+POST {{host}}/inscripciones
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "socioId": 3, "claseId": 1 }
+
+### Clase inexistente
+# Esperado: 404
+POST {{host}}/inscripciones
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "socioId": 1, "claseId": 999 }
+
+### Ana toma el único lugar de la clase 4 (inscripción id 2)
+# Esperado: 201
+POST {{host}}/inscripciones
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "socioId": 1, "claseId": 4 }
+
+### Bruno ya no tiene lugar → sin cupo
+# Esperado: 409
+POST {{host}}/inscripciones
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "socioId": 2, "claseId": 4 }
+
+### Un CLIENTE no puede inscribir
+# Esperado: 403
+POST {{host}}/inscripciones
+Content-Type: application/json
+Authorization: Bearer {{cliente}}
+
+{ "socioId": 1, "claseId": 2 }
+
+### ───────────── Cancelación ─────────────
+
+### Cancelar la inscripción de Ana → el lugar se libera
+# Esperado: 200
+DELETE {{host}}/inscripciones/2
+Authorization: Bearer {{admin}}
+
+### Cancelarla otra vez
+# Esperado: 409
+DELETE {{host}}/inscripciones/2
+Authorization: Bearer {{admin}}
+
+### Ahora Bruno sí entra
+# Esperado: 201
+POST {{host}}/inscripciones
+Content-Type: application/json
+Authorization: Bearer {{admin}}
+
+{ "socioId": 2, "claseId": 4 }
+
+### ───────────── Listados de inscripciones ─────────────
+
+### ADMIN: filtros combinados
+# Esperado: 200
+GET {{host}}/inscripciones?claseId=4&estado=ACTIVA
+Authorization: Bearer {{admin}}
+
+### CLIENTE: solo ve las suyas
+# Esperado: 200
+GET {{host}}/inscripciones
+Authorization: Bearer {{cliente}}
+
+### CLIENTE pidiendo las de otro socio
+# Esperado: 403
+GET {{host}}/inscripciones?socioId=2
+Authorization: Bearer {{cliente}}
+
+### ───────────── Baja de socio ─────────────
+
+### Baja lógica de Eva: cancela sus inscripciones activas
+# Esperado: 204
+DELETE {{host}}/socios/5
+Authorization: Bearer {{admin}}
+
+### Después de la baja el socio "no existe" para la API
+# Esperado: 404
+GET {{host}}/socios/5
+Authorization: Bearer {{admin}}

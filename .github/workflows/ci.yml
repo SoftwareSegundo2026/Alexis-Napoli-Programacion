@@ -103,3 +103,75 @@ jobs:
           name: cobertura
           path: nestjs-tp/coverage/
           if-no-files-found: error
+
+  # Trabajo Final (Programacion-Final/api, spec 001-gimnasio, RNF-6): los 4 gates
+  # eliminatorios de la consigna contra un PostgreSQL real. Su nombre
+  # ("final-gates") es el del check que la regla de `main` exige.
+  final-gates:
+    name: final-gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Programacion-Final/api
+
+    # PostgreSQL 18 como servicio: un contenedor descartable que GitHub crea
+    # para esta corrida y destruye al terminar. Los e2e crean ahí su propia base
+    # (gimnasio_test) y le aplican las migraciones desde cero (RNF-7).
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres-ci
+        ports:
+          - 5432:5432
+        # Los tests no arrancan hasta que la base acepta conexiones.
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Variables que la app exige al arrancar (RNF-3). NO son secretos: valen
+    # solo para el contenedor descartable de arriba y para firmar tokens de
+    # prueba durante la corrida.
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres-ci
+      DB_NAME: gimnasio
+      JWT_SECRET: clave-solo-para-la-ci-no-es-un-secreto-real-0123456789
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      # pnpm en la versión de "packageManager" del proyecto (la misma que la local).
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: Programacion-Final/api/package.json
+
+      - name: Instalar Node 24 con cache de pnpm
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: Programacion-Final/api/pnpm-lock.yaml
+
+      - name: Instalar dependencias (lockfile congelado)
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm build
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: E2E tests (PostgreSQL)
+        run: pnpm test:e2e
