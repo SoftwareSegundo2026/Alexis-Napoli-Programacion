@@ -106,8 +106,9 @@ Cómo:
 **Push: NO está autorizado de forma permanente.** Pedí OK cada vez (o una autorización explícita
 para una rama y un período, que se anota en el archivo de tarea).
 
-**Rama**: `final-gimnasio`, que entra a `main` por pull request. `main` está protegida (check
-requerido `gates`); el PR lo mergea el usuario. Después del merge, verificá la corrida de CI en
+**Rama**: `final-gimnasio`, que entra a `main` por pull request. `main` está protegida por el
+ruleset `main protegida` (creado el 13/12: PR obligatorio, sin bypass, checks requeridos `gates` y
+`final-gates`); el PR lo mergea el usuario. Después del merge, verificá la corrida de CI en
 `main`.
 
 ## Proyecto
@@ -136,9 +137,11 @@ Todo desde `Programacion-Final/api/`. Los 4 primeros son **eliminatorios** (cons
 | Tests unitarios | `pnpm test` |
 | Tests e2e | `pnpm test:e2e` (necesita PostgreSQL) |
 
-- CI: `.github/workflows/ci.yml` (en la raíz) tiene el job `gates` de `nestjs-tp/`; el Final suma
-  un job propio con `working-directory: Programacion-Final/api` y un servicio PostgreSQL. El
-  usuario lo agrega como check requerido de `main`.
+- CI: `.github/workflows/ci.yml` (en la raíz) tiene el job `gates` de `nestjs-tp/` y el job
+  `final-gates` del Final (`working-directory: Programacion-Final/api`, servicio `postgres:18`).
+  Los dos son checks requeridos de `main` (ruleset `main protegida`).
+- Correr un solo archivo e2e: `pnpm exec vitest run --config ./vitest.config.e2e.ts test/<archivo>`
+  (`pnpm test:e2e -- <archivo>` corre toda la suite).
 
 ## Trampas conocidas
 
