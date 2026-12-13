@@ -220,6 +220,19 @@ Correrlo dos veces el mismo día deja exactamente el mismo contenido.
 Los e2e **borran y recrean** su propia base `<DB_NAME>_test` y le aplican las migraciones en cada
 corrida: nunca tocan la base de desarrollo.
 
+### Integración continua
+
+La CI de este proyecto es el job **`final-gates`** de
+[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml): en cada pull request y en cada push a
+`main` levanta un PostgreSQL 18 y corre los 4 gates (`lint`, `build`, `test`, `test:e2e`) dentro
+de `Programacion-Final/api`. La rama `main` lo exige en verde para poder mergear: un PR con un test
+en rojo queda bloqueado (probado en el PR #8; evidencia en
+[`validate.md`](specs/001-gimnasio/validate.md)).
+
+Los otros checks que aparecen en los PR son de los TPs anteriores de la carpeta `nestjs-tp/`, no
+de este proyecto: `gates` (CI del TP-6) y `Docker / image`, `publish` y `deploy`
+(`.github/workflows/docker.yml`, imagen y despliegue del TP-7).
+
 ## Decisiones técnicas
 
 - **PostgreSQL** (no SQLite): permite bloquear filas (`FOR UPDATE`) dentro de transacciones
