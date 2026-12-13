@@ -7,7 +7,7 @@
 ## Estado de las features
 
 - 000 configuración: hecha.
-- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloques 1 (T1–T3) y 2 (T4–T7) hechos, T8 y T9 hechas, sigue T10). Rama `final-gimnasio`.
+- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloques 1 (T1–T3) y 2 (T4–T7) hechos, T8–T10 hechas, sigue el validate). Rama en el PR #7. Rama `final-gimnasio`.
 
 ## Uso de IA (declaración exigida por la consigna, README §9)
 
@@ -240,3 +240,22 @@
   `.http` ejecutada contra la app levantada con un script del scratchpad que compara cada código:
   35/35 OK, cada error con su mensaje (y la cuota del MOROSO informada `VENCIDA`). Gates: lint 0
   avisos, build OK, unit 217/217 (18 archivos), e2e 259/259 (13 archivos).
+- 13/12 · 001-T10: CI con PostgreSQL. Job nuevo `final-gates` en `.github/workflows/ci.yml` (junto
+  al `gates` del TP, sin tocarlo): servicio `postgres:18` con chequeo de salud, Node 24, pnpm del
+  `packageManager`, `working-directory: Programacion-Final/api`, `pnpm install --frozen-lockfile`
+  y los 4 gates. Decisiones: las variables de la base y del token van escritas en el workflow
+  porque valen solo para el contenedor descartable de la corrida (no son secretos reales; un
+  secreto de GitHub agregaba un paso manual sin proteger nada); el workflow corre en PR y push a
+  `main`, así que la corrida sale del PR #7 (`final-gimnasio` → `main`). Commit `9ac1991` sin
+  `[x]` (tarea que solo se verifica en CI) y push con el OK del usuario. Corrida en verde:
+  https://github.com/SoftwareSegundo2026/Alexis-Napoli-Programacion/actions/runs/49154092554
+  (final-gates: lint 0 avisos, build, unit 217/217, e2e 259/259 contra PostgreSQL 18, en ~1 min).
+  **Corrección:** se creía que `main` ya estaba protegida con el check `gates` (TP-6); `gh api`
+  mostró que el repo no tenía ninguna regla (`protected: false`; el usuario cree que la armó en el
+  repo de Diseño Web). El usuario creó el ruleset `main protegida` (activo, sin bypass, rama por
+  defecto, PR obligatorio con 0 aprobaciones, checks `final-gates` y `gates`), verificado con la
+  API. Prueba del bloqueo: PR #8 con un test unitario que falla a propósito → `final-gates` en
+  rojo en el paso "Unit tests" (`expected 2 to be 3`, 1 falla y 217 pasan), PR `BLOCKED` y botón
+  de merge deshabilitado (captura del usuario); se cerró sin mergear y se borró la rama.
+  https://github.com/SoftwareSegundo2026/Alexis-Napoli-Programacion/pull/8 · corrida en rojo:
+  https://github.com/SoftwareSegundo2026/Alexis-Napoli-Programacion/actions/runs/49155798562

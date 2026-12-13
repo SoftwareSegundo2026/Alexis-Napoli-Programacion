@@ -106,7 +106,7 @@ uno por día.
       responden lo esperado con la app levantada (`pnpm start:dev`).
       Estimación: 60 min · depende de: T8
 
-- [ ] **T10. CI con PostgreSQL.** RNF-6
+- [x] **T10. CI con PostgreSQL.** RNF-6
       Job `final-gates` en `.github/workflows/ci.yml` (servicio `postgres:18`, Node 24, pnpm del
       `packageManager`, `working-directory: Programacion-Final/api`, los 4 gates). **Solo se verifica
       en CI: necesita push de la rama** (se pide el OK). El usuario agrega `final-gates` como check
