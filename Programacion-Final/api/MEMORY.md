@@ -7,14 +7,17 @@
 ## Estado de las features
 
 - 000 configuración: hecha.
-- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloques 1 (T1–T3) y 2 (T4–T7) hechos, T8–T11 hechas, sigue el validate). Rama en el PR #7. Rama `final-gimnasio`.
+- 001-gimnasio: **en curso** (spec, plan y tareas aprobados; bloques 1 (T1–T3) y 2 (T4–T7) hechos, T1–T11 hechas) y **validada** (VEREDICTO: APROBADO, 13/12). Rama en el PR #7; falta el merge y la
+  CI en `main`. Rama `final-gimnasio`.
 
 ## Uso de IA (declaración exigida por la consigna, README §9)
 
 - **Herramienta:** Claude Code (asistente de IA de Anthropic), usado desde VS Code.
 - **Para qué:** redactar los borradores de la spec, el clarify, el plan y las tareas a partir de
   la consigna y de mis respuestas en la entrevista; revisar la spec como QA; escribir el código y
-  los tests de cada tarea; correr los gates y explicarme cada decisión.
+  los tests de cada tarea; correr los gates y explicarme cada decisión; armar el job de CI, subir
+  la rama y abrir los PR (con mi autorización en cada push); revisar la feature entera contra la
+  spec y la consigna en el validate (de ahí salió T11).
 - **Cómo lo controlé:** cada fase se detuvo a esperar mi aprobación explícita; las decisiones de
   dominio (vínculo usuario–socio, 403 para cuota impaga, planes diario/semanal/mensual, baja
   lógica, alta de cuotas) las tomé yo en la entrevista; cada tarea se cierra con los 4 gates en
@@ -281,3 +284,13 @@
   invertido en el service, sin `@ApiBearerAuth` en cuotas). Trazabilidad (script del validate):
   los 59 RF con al menos un unitario y un e2e que los nombran. Gates: lint 0 avisos, build OK,
   unit 271/271 (20 archivos), e2e 259/259 (13 archivos).
+- 13/12 · 001 validate — **VEREDICTO: APROBADO** (la CI en `main` se confirma después del merge).
+  `specs/001-gimnasio/validate.md`: gates corridos de nuevo, tabla RF → test unitario y e2e (59/59,
+  generada desde los nombres reales de los tests con un script, no de memoria), RNF, los 52 casos
+  límite, mutaciones de todas las tareas, constitución principio por principio y una tabla
+  "consigna → evidencia" (README, RUBRICA, ENTREGA y DOMINIO). Chequeos con `grep`: sin `any`,
+  `@ts-ignore`, casts, `sleep`, `.skip/.only`, `console` en la app, `synchronize`, `.env`
+  commiteado ni SQL en controllers; la consigna sin cambios (`git diff` desde `ebf5de2`). Hallazgo:
+  la rúbrica pide unit + e2e por RF → T11 (ver arriba). Lección: comparar la spec con la rúbrica
+  en el clarify, no recién en el validate (la RNF-5 era más laxa que el ítem 6). Trampa: al contar
+  tests con `find -name "*.spec.ts"` se pierden los e2e (`*.e2e-spec.ts`): usar `"*spec.ts"`.
